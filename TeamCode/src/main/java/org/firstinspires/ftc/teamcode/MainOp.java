@@ -29,7 +29,7 @@ public class MainOp extends LinearOpMode {
     private boolean previousDpadLeft = false;
     private boolean IS_SHOOTING = false;
 
-    public final int LAUNCHER_TARGET_VELOCITY = 1250;
+    public final int LAUNCHER_TARGET_VELOCITY = 1200;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
 
     @Override
