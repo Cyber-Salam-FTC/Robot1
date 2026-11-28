@@ -41,7 +41,7 @@ public class MainOp extends LinearOpMode {
         intakeServo1.setDirection(DcMotorSimple.Direction.FORWARD);
         intakeServo2.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        transferotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         drive.init(hardwareMap,true);
 
