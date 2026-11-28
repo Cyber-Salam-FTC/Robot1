@@ -16,7 +16,7 @@ public class MainOp extends LinearOpMode {
 
     private DcMotor intakeMotor;
     private DcMotorEx shooterMotor;
-    private CRServo intakeServo1, intakeServo2;
+    private Servo intakeServo1;
     private DcMotor transferMotor;
 
     private static final double TRANSFER_STEP = 90.0 / 180.0;
@@ -29,7 +29,7 @@ public class MainOp extends LinearOpMode {
     private boolean previousDpadLeft = false;
     private boolean IS_SHOOTING = false;
 
-    public final int LAUNCHER_TARGET_VELOCITY = 1300;
+    public final int LAUNCHER_TARGET_VELOCITY = 1250;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
 
     @Override
@@ -38,10 +38,11 @@ public class MainOp extends LinearOpMode {
 
         MecanumDrive drive = new MecanumDrive();
 
-        intakeServo1.setDirection(DcMotorSimple.Direction.FORWARD);
-        intakeServo2.setDirection(DcMotorSimple.Direction.FORWARD);
+        intakeServo1.setDirection(Servo.Direction.FORWARD);
 
         transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        intakeServo1.setPosition(5.0 / 300.0);
 
         drive.init(hardwareMap,true);
 
@@ -67,9 +68,10 @@ public class MainOp extends LinearOpMode {
                 drive.drive(forward, strafe, rotate);
 
                 telemetry.addData("Intake power", intakePower);
+                telemetry.addData("servo position", intakeServo1.getPosition());
                 telemetry.addData("Shooter power", shooterPower);
                 telemetry.addData("Transfer Power", transferPower);
-                telemetry.addData("Shooter Power", shooterMotor.getPower());
+                telemetry.addData("Shoveoter Power", shooterMotor.getPower());
                 telemetry.update();
             }
         } finally {
@@ -86,9 +88,7 @@ public class MainOp extends LinearOpMode {
                 DcMotor.class, "transferMotor");
 
         intakeServo1 = hardwareMap.get(
-                CRServo.class, "intakeServo1");
-        intakeServo2 = hardwareMap.get(
-                CRServo.class, "intakeServo2");
+                Servo.class, "intakeServo1");
 
 
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -101,10 +101,11 @@ public class MainOp extends LinearOpMode {
     private void readControls() {
         if (gamepad2.circle) {
             intakePower = 0;
+            transferMotor.setPower(0);
+            shooterMotor.setPower(0);
+            intakeMotor.setPower(0);
         } else if (gamepad2.cross) {
             intakePower = 1;
-        } else if (gamepad2.square) {
-            intakePower = -1;
         }
 
         if (gamepad2.dpad_down) {
@@ -113,6 +114,14 @@ public class MainOp extends LinearOpMode {
 
         if (gamepad2.dpad_up) {
             IS_SHOOTING = true;
+        }
+
+        if (gamepad2.right_bumper) {
+            intakeServo1.setPosition(120.0 / 300.0);
+        }
+
+        if (gamepad2.left_bumper) {
+            intakeServo1.setPosition(5.0 / 300.0);
         }
 
 //        if (gamepad1.dpad_up) {
@@ -128,24 +137,24 @@ public class MainOp extends LinearOpMode {
         boolean leftPressed =
                 gamepad2.dpad_left && !previousDpadLeft;
 
-        if (gamepad2.dpad_right) {
+        if (gamepad2.square) {
             transferMotor.setPower(0.6);
-        } else {
-            transferMotor.setPower(0);
+        }
+
+        if (gamepad2.triangle) {
+            transferMotor.setPower(-0.6);
+            intakeMotor.setPower(-0.6);
         }
 
         previousDpadRight = gamepad2.dpad_right;
         previousDpadLeft = gamepad2.dpad_left;
     }
-
     private void applyOutputs() {
         setIntake(intakePower);
 //        shooterMotor.setPower(shooterPower);
     }
 
     private void setIntake(double power) {
-        intakeServo1.setPower(power);
-        intakeServo2.setPower(-power);
         intakeMotor.setPower(power);
     }
 
