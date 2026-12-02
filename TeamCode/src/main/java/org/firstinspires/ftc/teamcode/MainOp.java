@@ -20,7 +20,6 @@ public class MainOp extends LinearOpMode {
     private DcMotor transferMotor;
 
     private static final double TRANSFER_STEP = 90.0 / 180.0;
-
     private double intakePower = 0;
     private double shooterPower = 0;
     private double transferPower = 0;
