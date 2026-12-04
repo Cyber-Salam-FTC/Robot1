@@ -6,18 +6,16 @@ import static com.pedropathing.api.Paths.path;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
-@Autonomous(name = "AutoPath", group = "Autonomous")
-public class MalekAuto extends LinearOpMode {
+@Autonomous(name = "TwoShotAuto", group = "Autonomous")
+public class TwoShotAuto extends LinearOpMode {
     @Override
     public void runOpMode(){
 
@@ -35,6 +33,9 @@ public class MalekAuto extends LinearOpMode {
     private int pathState;
     private ElapsedTime pathTimer;
     private Paths paths;
+
+    DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
+    DcMotor transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
 
     public static class Paths {
 
@@ -216,10 +217,10 @@ public class MalekAuto extends LinearOpMode {
         }
         return pathState;
     }
-    DcMotor shooterMotor = hardwareMap.get(DcMotor.class, "shooterMotor");
     void shoot(){
-        shooterMotor.setPower(0.53);
+        shooterMotor.setVelocity(1250);
         for (double i = 0; i < 5; i++) {
+            transferMotor.setPower(0.6);
             sleep(500);
         }
     }

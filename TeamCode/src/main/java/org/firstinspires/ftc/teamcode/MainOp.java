@@ -26,9 +26,11 @@ public class MainOp extends LinearOpMode {
 
     private boolean previousDpadRight = false;
     private boolean previousDpadLeft = false;
+    private boolean previousGamepad1DpadUp = false;
+    private boolean previousGamepad1DpadDown = false;
     private boolean IS_SHOOTING = false;
 
-    public int LAUNCHER_TARGET_VELOCITY = 1150;
+    public int LAUNCHER_TARGET_VELOCITY = 1250;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
 
     @Override
@@ -67,7 +69,7 @@ public class MainOp extends LinearOpMode {
                 drive.drive(forward, strafe, rotate);
 
                 if (gamepad2.square) {
-                    transferMotor.setPower(0.5);
+                    transferMotor.setPower(0.4);
                 }
 
                 if (!gamepad2.square) {
@@ -79,7 +81,9 @@ public class MainOp extends LinearOpMode {
                 telemetry.addData("Shooter power", shooterPower);
                 telemetry.addData("Transfer Power", transferPower);
                 telemetry.addData("Shooter Velocity", shooterMotor.getVelocity());
+                telemetry.addData("Shooter Target Velocity", LAUNCHER_TARGET_VELOCITY);
                 telemetry.update();
+                shooterMotor.setVelocity(LAUNCHER_TARGET_VELOCITY);
             }
         } finally {
             stopAll();
@@ -124,20 +128,26 @@ public class MainOp extends LinearOpMode {
         }
 
         if (gamepad2.right_bumper) {
-            intakeServo1.setPosition(210.0 / 300.0);
+            intakeServo1.setPosition(200.0 / 300.0);
         }
 
         if (gamepad2.left_bumper) {
             intakeServo1.setPosition(90.0 / 300.0);
         }
 
-        if (gamepad1.dpad_up) {
+        boolean currentGamepad1DpadUp = gamepad1.dpad_up;
+        boolean currentGamepad1DpadDown = gamepad1.dpad_down;
+
+        if (currentGamepad1DpadUp && !previousGamepad1DpadUp) {
             LAUNCHER_TARGET_VELOCITY += 50;
         }
 
-        if (gamepad1.dpad_down) {
+        if (currentGamepad1DpadDown && !previousGamepad1DpadDown) {
             LAUNCHER_TARGET_VELOCITY -= 50;
         }
+
+        previousGamepad1DpadUp = currentGamepad1DpadUp;
+        previousGamepad1DpadDown = currentGamepad1DpadDown;
 
         boolean rightPressed =
                 gamepad2.dpad_right && !previousDpadRight;

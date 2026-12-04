@@ -11,7 +11,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
+//import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -49,19 +49,19 @@ public class oneShotRed extends LinearOpMode {
 
     private DcMotor shooterMotor;
     private DcMotor intakeMotor;
-    private CRServo transferServo;
-    private CRServo intakeServo1;
-    private CRServo intakeServo2;
+    private DcMotor transferMotor;
+//    private CRServo intakeServo1;
+//    private CRServo intakeServo2;
 
     @Override
     public void runOpMode() {
         shooterMotor = hardwareMap.get(DcMotor.class, "shooterMotor");
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
-        transferServo = hardwareMap.get(CRServo.class, "transferServo");
-        intakeServo1 = hardwareMap.get(CRServo.class, "intakeServo1");
-        intakeServo2 = hardwareMap.get(CRServo.class, "intakeServo2");
+        transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
+//        intakeServo1 = hardwareMap.get(CRServo.class, "intakeServo1");
+//        intakeServo2 = hardwareMap.get(CRServo.class, "intakeServo2");
 
-        transferServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
@@ -71,7 +71,7 @@ public class oneShotRed extends LinearOpMode {
         paths = new Paths();
 
         shooterMotor.setPower(0);
-        transferServo.setPower(0);
+        transferMotor.setPower(0);
         intake(0);
 
         panelsTelemetry.debug("Status", "Initialized");
@@ -107,7 +107,7 @@ public class oneShotRed extends LinearOpMode {
             }
         } finally {
             shooterMotor.setPower(0);
-            transferServo.setPower(0);
+            transferMotor.setPower(0);
             intake(0);
         }
     }
@@ -280,25 +280,25 @@ public class oneShotRed extends LinearOpMode {
     private void startShooting(int count) {
         shotsRemaining = Math.max(0, count);
         feeding = shotsRemaining > 0;
-        transferServo.setPower(feeding ? TRANSFER_POWER : 0.0);
+        transferMotor.setPower(feeding ? TRANSFER_POWER : 0.0);
         shotTimer.reset();
     }
 
     private boolean updateShooting() {
         if (shotsRemaining <= 0) {
-            transferServo.setPower(0);
+            transferMotor.setPower(0);
             return true;
         }
 
         if (feeding) {
             if (shotTimer.seconds() >= FEED_SECONDS) {
-                transferServo.setPower(0);
+                transferMotor.setPower(0);
                 feeding = false;
                 shotsRemaining--;
                 shotTimer.reset();
             }
         } else if (shotTimer.seconds() >= FEED_PAUSE_SECONDS) {
-            transferServo.setPower(TRANSFER_POWER);
+            transferMotor.setPower(TRANSFER_POWER);
             feeding = true;
             shotTimer.reset();
         }
@@ -308,7 +308,7 @@ public class oneShotRed extends LinearOpMode {
 
     public void intake(double power) {
         intakeMotor.setPower(power);
-        intakeServo1.setPower(-power);
-        intakeServo2.setPower(power);
+//        intakeServo1.setPower(-power);
+//        intakeServo2.setPower(power);
     }
 }
