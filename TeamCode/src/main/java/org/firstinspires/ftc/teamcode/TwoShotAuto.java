@@ -17,19 +17,24 @@ import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 @Autonomous(name = "TwoShotAuto", group = "Autonomous")
 public class TwoShotAuto extends LinearOpMode {
     private DcMotorEx shooterMotor;
-    private DcMotor transferMotor;
+    private  DcMotor transferMotor;
 
     @Override
     public void runOpMode(){
-        DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
-        DcMotor transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
+        shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
+        transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
 
         follower = Constants.createFollower(hardwareMap);
         follower.setPose(p.of(56.000, 8.000, -90.000));
         pathTimer = new ElapsedTime();
         paths = new Paths(follower);
-        follower.update();
-        pathState = autonomousPathUpdate();
+
+        waitForStart();
+
+        while (opModeIsActive()) {
+            follower.update();
+            pathState = autonomousPathUpdate();
+        }
 
     }
 
@@ -112,7 +117,11 @@ public class TwoShotAuto extends LinearOpMode {
                 break;
             case 3:
                 if (pathTimer.milliseconds() > 2000) {
-                    shoot();
+                    shooterMotor.setVelocity(1250);
+                    for (double i = 0; i < 5; i++) {
+                        transferMotor.setPower(0.6);
+                        sleep(500);
+                    }
                     setPathState(4);
                 }
                 break;
@@ -156,7 +165,11 @@ public class TwoShotAuto extends LinearOpMode {
                 break;
             case 13:
                 if (pathTimer.milliseconds() > 2000) {
-                    shoot();
+                    shooterMotor.setVelocity(1250);
+                    for (double i = 0; i < 5; i++) {
+                        transferMotor.setPower(0.6);
+                        sleep(500);
+                    }
                     setPathState(14);
                 }
                 break;
@@ -200,7 +213,11 @@ public class TwoShotAuto extends LinearOpMode {
                 break;
             case 23:
                 if (pathTimer.milliseconds() > 2000) {
-                    shoot();
+                    shooterMotor.setVelocity(1250);
+                    for (double i = 0; i < 5; i++) {
+                        transferMotor.setPower(0.6);
+                        sleep(500);
+                    }
                     setPathState(24);
                 }
                 break;
@@ -221,11 +238,7 @@ public class TwoShotAuto extends LinearOpMode {
         return pathState;
     }
     void shoot(){
-        shooterMotor.setVelocity(1250);
-        for (double i = 0; i < 5; i++) {
-            transferMotor.setPower(0.6);
-            sleep(500);
-        }
+
     }
 
     public void setPathState(int pState) {
