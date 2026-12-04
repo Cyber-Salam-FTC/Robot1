@@ -70,7 +70,7 @@ public class TwoShotAuto extends LinearOpMode {
             ).linear(Math.toRadians(-90), Math.toRadians(-90));
 
             TurnToBall = line(
-                    p.of(58.000, 15.000, 0.0),
+                    p.of(58.000, 13.000, 0.0),
                     p.of(29.000, 10.000, 0.0)
             ).linear(Math.toRadians(-90), Math.toRadians(180));
 
