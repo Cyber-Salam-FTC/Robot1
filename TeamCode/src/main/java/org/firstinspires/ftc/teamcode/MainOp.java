@@ -28,7 +28,7 @@ public class MainOp extends LinearOpMode {
     private boolean previousDpadLeft = false;
     private boolean IS_SHOOTING = false;
 
-    public final int LAUNCHER_TARGET_VELOCITY = 1200;
+    public int LAUNCHER_TARGET_VELOCITY = 1150;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
 
     @Override
@@ -41,7 +41,7 @@ public class MainOp extends LinearOpMode {
 
         transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        intakeServo1.setPosition(5.0 / 300.0);
+        intakeServo1.setPosition(90.0 / 300.0);
 
         drive.init(hardwareMap,true);
 
@@ -66,11 +66,19 @@ public class MainOp extends LinearOpMode {
 
                 drive.drive(forward, strafe, rotate);
 
+                if (gamepad2.square) {
+                    transferMotor.setPower(0.5);
+                }
+
+                if (!gamepad2.square) {
+                    transferMotor.setPower(0);
+                }
+
                 telemetry.addData("Intake power", intakePower);
                 telemetry.addData("servo position", intakeServo1.getPosition());
                 telemetry.addData("Shooter power", shooterPower);
                 telemetry.addData("Transfer Power", transferPower);
-                telemetry.addData("Shoveoter Power", shooterMotor.getPower());
+                telemetry.addData("Shooter Velocity", shooterMotor.getVelocity());
                 telemetry.update();
             }
         } finally {
@@ -116,33 +124,29 @@ public class MainOp extends LinearOpMode {
         }
 
         if (gamepad2.right_bumper) {
-            intakeServo1.setPosition(120.0 / 300.0);
+            intakeServo1.setPosition(210.0 / 300.0);
         }
 
         if (gamepad2.left_bumper) {
-            intakeServo1.setPosition(5.0 / 300.0);
+            intakeServo1.setPosition(90.0 / 300.0);
         }
 
-//        if (gamepad1.dpad_up) {
-//            shooterMotor.setPower(shooterMotor.getPower() + 0.05);
-//        }
-//
-//        if (gamepad1.dpad_down) {
-//            shooterMotor.setPower(shooterMotor.getPower() + 0.05);
-//        }
+        if (gamepad1.dpad_up) {
+            LAUNCHER_TARGET_VELOCITY += 50;
+        }
+
+        if (gamepad1.dpad_down) {
+            LAUNCHER_TARGET_VELOCITY -= 50;
+        }
 
         boolean rightPressed =
                 gamepad2.dpad_right && !previousDpadRight;
         boolean leftPressed =
                 gamepad2.dpad_left && !previousDpadLeft;
 
-        if (gamepad2.square) {
-            transferMotor.setPower(0.6);
-        }
-
         if (gamepad2.triangle) {
-            transferMotor.setPower(-0.6);
-            intakeMotor.setPower(-0.6);
+            transferMotor.setPower(-0.5);
+            intakeMotor.setPower(-0.5);
         }
 
         previousDpadRight = gamepad2.dpad_right;
