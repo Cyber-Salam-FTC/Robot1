@@ -1,155 +1,156 @@
+// Zidan Harb - 11/28/2026
+
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.cybersalam.hardware.MecanumDrive;
+import org.firstinspires.ftc.teamcode.information.PoseStorage;
+import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
 @TeleOp(name = "mainop")
 public class MainOp extends LinearOpMode {
+    public int LAUNCHER_TARGET_VELOCITY = 1250;
+    public int LAUNCHER_MIN_VELOCITY = 1200;
 
-    private DcMotor intakeMotor;
-    private DcMotorEx shooterMotor;
-    private CRServo intakeServo1, intakeServo2;
-    private CRServo transferServo;
-
-    private static final double TRANSFER_STEP = 90.0 / 180.0;
-
-    private double intakePower = 0;
-    private double shooterPower = 0;
-    private double transferPosition = 0.5;
-
-    private boolean previousDpadRight = false;
-    private boolean previousDpadLeft = false;
-    private boolean IS_SHOOTING = false;
-
-    public final int LAUNCHER_TARGET_VELOCITY = 1300;
-    public final int LAUNCHER_MIN_VELOCITY = 1200;
+    DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
+    DcMotor intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+    DcMotor transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
 
     @Override
     public void runOpMode() {
-        initHardware();
+
+        shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        boolean IS_SHOOTING = false;
 
         MecanumDrive drive = new MecanumDrive();
 
-        intakeServo1.setDirection(DcMotorSimple.Direction.FORWARD);
-        intakeServo2.setDirection(DcMotorSimple.Direction.FORWARD);
+        PoseFactory p = PoseFactory.degrees();
 
-        transferServo.setDirection(DcMotorSimple.Direction.REVERSE);
+        drive.init(hardwareMap, true);
 
-        drive.init(hardwareMap,true);
+        Follower follower = Constants.createFollower(hardwareMap);
+//        starting position in teleop (from auto)
+        follower.setPose(PoseStorage.lastPose);
+
+        shooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,new PIDFCoefficients(40, 0, 0, 12.5));
 
         waitForStart();
 
         try {
-            while (opModeIsActive()) {
-                if (IS_SHOOTING) {
-                    shooterMotor.setVelocity(LAUNCHER_TARGET_VELOCITY);
-                }
+            while (opModeIsActive()){
+                follower.update();
 
-                if (!IS_SHOOTING) {
-                    shooterMotor.setVelocity(0);
-                }
+                PoseStorage.lastPose = follower.pose();
 
-                readControls();
-                applyOutputs();
+                if (IS_SHOOTING) setVelocityPower(LAUNCHER_TARGET_VELOCITY, VelocityUnit.TPS);
+
+                if (!IS_SHOOTING) setVelocityPower(0, VelocityUnit.TPS);
 
                 double forward = gamepad1.right_trigger - gamepad1.left_trigger;
                 double strafe = gamepad1.left_stick_x;
                 double rotate = gamepad1.right_stick_x;
 
-                drive.drive(forward, strafe, rotate);
+//                drive.drive(forward, strafe, rotate);
 
-                telemetry.addData("Intake power", intakePower);
-                telemetry.addData("Shooter power", shooterPower);
-                telemetry.addData("Transfer position", transferPosition);
-                telemetry.addData("Shooter Power", shooterMotor.getPower());
+                if (gamepad2.circle) {
+                    intakeMotor.setPower(0);
+                    transferMotor.setPower(0);
+                }
+
+                if (gamepad2.cross) {
+                    intakeMotor.setPower(1);
+                }
+
+                double transferPower = 0;
+
+                if (gamepad2.square && shooterMotor.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+                    transferPower = 1;
+                }
+
+                if (gamepad2.dpad_down) {
+                    IS_SHOOTING = false;
+                }
+
+                if (gamepad2.dpad_up) {
+                    IS_SHOOTING = true;
+                }
+
+                if (gamepad1.cross) {
+//                    red shooting position I
+                    follower.setPose(p.of(57, 8, 90));
+                }
+
+                if (gamepad1.circle) {
+//                    red shooting position II
+                    follower.setPose(p.of(57, 136, -90));
+                }
+
+                if (gamepad1.square) {
+//                    red parking position
+                    follower.setPose(p.of(8, 120, 90));
+                }
+
+                if (gamepad1.dpad_up) {
+                    LAUNCHER_TARGET_VELOCITY += 50;
+                    setVelocityPower(LAUNCHER_TARGET_VELOCITY, VelocityUnit.TPS);
+                }
+
+                if (gamepad1.dpad_down) {
+                    LAUNCHER_TARGET_VELOCITY -= 50;
+                    setVelocityPower(LAUNCHER_TARGET_VELOCITY, VelocityUnit.TPS);
+                }
+
+                telemetry.addData("Intake power", intakeMotor.getPower());
+                telemetry.addData("shooter velocity (rpm)", tpsToRpm(shooterMotor.getVelocity()));
+                telemetry.addData("shooter velocity (tps)", shooterMotor.getVelocity());
                 telemetry.update();
+                transferMotor.setPower(transferPower);
             }
         } finally {
             stopAll();
+            requestOpModeStop();
         }
     }
 
-    private void initHardware() {
-        intakeMotor = hardwareMap.get(
-                DcMotor.class, "intakeMotor");
-        shooterMotor = hardwareMap.get(
-                DcMotorEx.class, "shooterMotor");
-
-        intakeServo1 = hardwareMap.get(
-                CRServo.class, "intakeServo1");
-        intakeServo2 = hardwareMap.get(
-                CRServo.class, "intakeServo2");
-        transferServo = hardwareMap.get(
-                CRServo.class, "transferServo");
-
-        intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
-
-        stopAll();
+    double tpsToRpm(double tps) {
+        double TICKS_PER_REV = 28.0;
+        return (tps / TICKS_PER_REV) * 60.0;
     }
 
-    private void readControls() {
-        if (gamepad2.circle) {
-            intakePower = 0;
-        } else if (gamepad2.cross) {
-            intakePower = 1;
-        } else if (gamepad2.square) {
-            intakePower = -1;
-        }
+    double RpmToTps(double rpm) {
+        final double TICKS_PER_REV = 28.0;
+        return (rpm / 60.0) * TICKS_PER_REV;
+    }
 
-        if (gamepad2.dpad_down) {
-            IS_SHOOTING = false;
-        }
+    public enum VelocityUnit {
+        TPS,
+        RPM
+    }
 
-        if (gamepad2.dpad_up) {
-            IS_SHOOTING = true;
-        }
+    public void setVelocityPower(double value) {
+        value = value;
+        setVelocityPower(value, VelocityUnit.TPS);
+    }
 
-//        if (gamepad1.dpad_up) {
-//            shooterMotor.setPower(shooterMotor.getPower() + 0.05);
-//        }
-//
-//        if (gamepad1.dpad_down) {
-//            shooterMotor.setPower(shooterMotor.getPower() + 0.05);
-//        }
-
-        boolean rightPressed =
-                gamepad2.dpad_right && !previousDpadRight;
-        boolean leftPressed =
-                gamepad2.dpad_left && !previousDpadLeft;
-
-        if (gamepad2.dpad_right) {
-            transferServo.setPower(0.6);
+    public void setVelocityPower(double value, VelocityUnit unit) {
+        if (unit == VelocityUnit.RPM) {
+            shooterMotor.setVelocity(RpmToTps(value));
         } else {
-            transferServo.setPower(0);
+            shooterMotor.setVelocity(value);
         }
-
-        previousDpadRight = gamepad2.dpad_right;
-        previousDpadLeft = gamepad2.dpad_left;
     }
 
-    private void applyOutputs() {
-        setIntake(intakePower);
-//        shooterMotor.setPower(shooterPower);
-    }
-
-    private void setIntake(double power) {
-        intakeServo1.setPower(power);
-        intakeServo2.setPower(-power);
-        intakeMotor.setPower(power);
-    }
-
-    private void stopAll() {
-        setIntake(0);
-        shooterMotor.setPower(0);
+    public void stopAll() {
+        setVelocityPower(0, VelocityUnit.TPS);
+        transferMotor.setPower(0);
+        intakeMotor.setPower(0);
     }
 }

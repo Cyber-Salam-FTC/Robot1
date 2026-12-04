@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.auto;
 
 import static com.pedropathing.api.Paths.curve;
-import static com.pedropathing.api.Paths.line;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
@@ -16,6 +15,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.information.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
 @Autonomous(name = "soloAuto", group = "Autonomous")
@@ -47,7 +47,6 @@ public class soloAuto extends LinearOpMode {
     private int shotsRemaining;
     private boolean feeding;
 
-    private DcMotor shooterMotor;
     private DcMotor intakeMotor;
     private CRServo transferServo;
     private CRServo intakeServo1;
@@ -55,7 +54,7 @@ public class soloAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        shooterMotor = hardwareMap.get(DcMotor.class, "shooterMotor");
+        DcMotor shooterMotor = hardwareMap.get(DcMotor.class, "shooterMotor");
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
         transferServo = hardwareMap.get(CRServo.class, "transferServo");
         intakeServo1 = hardwareMap.get(CRServo.class, "intakeServo1");
@@ -90,6 +89,7 @@ public class soloAuto extends LinearOpMode {
         try {
             while (opModeIsActive()) {
                 follower.update();
+                PoseStorage.lastPose = follower.pose();
                 autonomousPathUpdate();
 
                 panelsTelemetry.debug("Path State", pathState);
