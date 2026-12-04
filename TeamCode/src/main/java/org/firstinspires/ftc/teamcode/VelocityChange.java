@@ -92,6 +92,7 @@ public class VelocityChange extends LinearOpMode {
         return VEL_TABLE[VEL_TABLE.length - 1];
     }
 
+
     private double trajectory(double distance) {
         double rise = TARGET_HEIGHT - SHOOTER_HEIGHT;
         return distance * distance / (distance * Math.tan(SHOOTER_ANGLE) - rise);
