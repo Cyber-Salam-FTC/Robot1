@@ -1,3 +1,5 @@
+// Malek Abulila & Zidan Harb
+
 package org.firstinspires.ftc.teamcode;
 
 import static com.pedropathing.api.Paths.curve;
@@ -11,6 +13,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
@@ -24,6 +27,8 @@ public class TwoShotAuto extends LinearOpMode {
         shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
         transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
 
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+
         follower = Constants.createFollower(hardwareMap);
         follower.setPose(p.of(56.000, 8.000, -90.000));
         pathTimer = new ElapsedTime();
@@ -32,6 +37,7 @@ public class TwoShotAuto extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+            shooterMotor.setVelocity(1250);
             follower.update();
             pathState = autonomousPathUpdate();
         }
