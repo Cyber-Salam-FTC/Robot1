@@ -60,7 +60,7 @@ public class TwoShotAuto extends LinearOpMode {
         public Paths(Follower follower) {
             DriveToShootOne = line(
                     p.of(56.000, 8.000, 0.0),
-                    p.of(58.000, 15.000, 0.0)
+                    p.of(58.000, 13.000, 0.0)
             ).linear(Math.toRadians(-90), Math.toRadians(-90));
 
             TurnToBall = line(
