@@ -75,7 +75,7 @@ public class TwoShotAuto extends LinearOpMode {
 
             DriveToShootTwo = curve(
                     p.of(10.000, 10.000, 0.0),
-                    p.of(25.532, 99.000, 0.0),
+                    p.of(15.532, 99.000, 0.0),
                     p.of(58.000, 130.000, 0.0)
             ).linear(Math.toRadians(180), Math.toRadians(90));
 
