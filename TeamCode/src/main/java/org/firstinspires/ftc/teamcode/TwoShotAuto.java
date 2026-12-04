@@ -16,8 +16,13 @@ import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
 @Autonomous(name = "TwoShotAuto", group = "Autonomous")
 public class TwoShotAuto extends LinearOpMode {
+    private DcMotorEx shooterMotor;
+    private DcMotor transferMotor;
+
     @Override
     public void runOpMode(){
+        DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
+        DcMotor transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
 
         follower = Constants.createFollower(hardwareMap);
         follower.setPose(p.of(56.000, 8.000, -90.000));
@@ -34,9 +39,6 @@ public class TwoShotAuto extends LinearOpMode {
     private ElapsedTime pathTimer;
     private Paths paths;
 
-    DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
-    DcMotor transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
-
     public static class Paths {
 
         private static final PoseFactory p = PoseFactory.degrees();
@@ -48,6 +50,7 @@ public class TwoShotAuto extends LinearOpMode {
         public Path TakeFromFlower;
         public Path DriveToShootThree;
         public Path park;
+
 
         public Paths(Follower follower) {
             DriveToShootOne = line(
