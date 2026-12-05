@@ -1,4 +1,4 @@
-// Zidan Harb - 11/28/2026
+// UNUSED
 
 package org.firstinspires.ftc.teamcode;
 
@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.cybersalam.hardware.MecanumDrive;
 import org.firstinspires.ftc.teamcode.information.PoseStorage;
@@ -16,11 +16,11 @@ import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
 @TeleOp(name = "mainop")
 public class MainOp extends LinearOpMode {
-    public int LAUNCHER_TARGET_VELOCITY = 1250;
-    public int LAUNCHER_MIN_VELOCITY = 1200;
+    public final int LAUNCHER_TARGET_VELOCITY = 1250;
 
     DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
-    DcMotor intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+    DcMotor intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor1");
+    DcMotor intakeMotor2 = hardwareMap.get(DcMotor.class, "intakeMotor2");
     DcMotor transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
 
     @Override
@@ -40,8 +40,6 @@ public class MainOp extends LinearOpMode {
 //        starting position in teleop (from auto)
         follower.setPose(PoseStorage.lastPose);
 
-        shooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,new PIDFCoefficients(40, 0, 0, 12.5));
-
         waitForStart();
 
         try {
@@ -58,21 +56,23 @@ public class MainOp extends LinearOpMode {
                 double strafe = gamepad1.left_stick_x;
                 double rotate = gamepad1.right_stick_x;
 
-//                drive.drive(forward, strafe, rotate);
+                drive.drive(forward, strafe, rotate);
 
                 if (gamepad2.circle) {
                     intakeMotor.setPower(0);
+                    intakeMotor2.setPower(0);
                     transferMotor.setPower(0);
                 }
 
                 if (gamepad2.cross) {
                     intakeMotor.setPower(1);
+                    intakeMotor2.setPower(1);
                 }
 
                 double transferPower = 0;
 
-                if (gamepad2.square && shooterMotor.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-                    transferPower = 1;
+                if (gamepad2.square || gamepad2.cross) {
+                    transferPower = 0.75;
                 }
 
                 if (gamepad2.dpad_down) {
@@ -98,15 +98,6 @@ public class MainOp extends LinearOpMode {
                     follower.setPose(p.of(8, 120, 90));
                 }
 
-                if (gamepad1.dpad_up) {
-                    LAUNCHER_TARGET_VELOCITY += 50;
-                    setVelocityPower(LAUNCHER_TARGET_VELOCITY, VelocityUnit.TPS);
-                }
-
-                if (gamepad1.dpad_down) {
-                    LAUNCHER_TARGET_VELOCITY -= 50;
-                    setVelocityPower(LAUNCHER_TARGET_VELOCITY, VelocityUnit.TPS);
-                }
 
                 telemetry.addData("Intake power", intakeMotor.getPower());
                 telemetry.addData("shooter velocity (rpm)", tpsToRpm(shooterMotor.getVelocity()));
@@ -136,7 +127,6 @@ public class MainOp extends LinearOpMode {
     }
 
     public void setVelocityPower(double value) {
-        value = value;
         setVelocityPower(value, VelocityUnit.TPS);
     }
 

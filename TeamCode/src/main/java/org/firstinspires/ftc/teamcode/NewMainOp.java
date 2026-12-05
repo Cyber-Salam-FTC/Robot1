@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.information.PoseStorage;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
 public class NewMainOp extends LinearOpMode {
-    public final int LAUNCHER_TARGET_VELOCITY = 1300;
+    public final int LAUNCHER_TARGET_VELOCITY = 1250;
 
     DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
     DcMotor intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor1");
