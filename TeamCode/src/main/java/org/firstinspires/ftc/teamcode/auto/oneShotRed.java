@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 //import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -47,7 +48,7 @@ public class oneShotRed extends LinearOpMode {
     private int shotsRemaining;
     private boolean feeding;
 
-    private DcMotor shooterMotor;
+    private DcMotorEx shooterMotor;
     private DcMotor intakeMotor;
     private DcMotor transferMotor;
 //    private CRServo intakeServo1;
@@ -55,7 +56,7 @@ public class oneShotRed extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        shooterMotor = hardwareMap.get(DcMotor.class, "shooterMotor");
+        shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
         transferMotor = hardwareMap.get(DcMotor.class, "transferMotor");
 //        intakeServo1 = hardwareMap.get(CRServo.class, "intakeServo1");
@@ -84,7 +85,7 @@ public class oneShotRed extends LinearOpMode {
         }
 
         Constants.foresightConfig.maxPathSpeed.set(DRIVE_SPEED);
-        shooterMotor.setPower(SHOOTER_POWER);
+        shooterMotor.setPower(1320);
         setPathState(0);
 
         try {
@@ -133,7 +134,7 @@ public class oneShotRed extends LinearOpMode {
 
             line2 = line(
                     p.of(20.0, 15.0, -90),
-                    p.of(8.0, 104.0, -90)
+                    p.of(8.0, 101.0, -90)
             ).linear(
                     Math.toRadians(-90.0),
                     Math.toRadians(-90.0)

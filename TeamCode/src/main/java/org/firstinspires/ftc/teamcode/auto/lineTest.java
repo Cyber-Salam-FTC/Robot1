@@ -23,7 +23,10 @@ public class lineTest extends OpMode {
     private final Pose endPose = p.of(0, 10, 90);
 
     private final ElapsedTime timer = new ElapsedTime();
+    private final ElapsedTime waitTimer = new ElapsedTime();
+
     private String status = "Initialized";
+    private boolean pathStarted = false;
 
     @Override
     public void init() {
@@ -34,27 +37,26 @@ public class lineTest extends OpMode {
                 .linear(startPose, endPose);
 
         telemetry.addData("Status", status);
-        telemetry.addLine("Will move forward 24 inches.");
+        telemetry.addLine("Will wait 25s, then move forward.");
     }
 
     @Override
     public void start() {
         timer.reset();
-        status = "Following";
-        follower.follow(forwardPath);
+        waitTimer.reset();
+        pathStarted = false;
+        status = "Waiting";
     }
 
     @Override
     public void loop() {
-        // Driver-controlled abort.
         if (gamepad1.b) {
             status = "Aborted";
             requestOpModeStop();
             return;
         }
 
-        // Prevent the test from running indefinitely.
-        if (timer.seconds() > 8.0) {
+        if (timer.seconds() > 30.0) {
             status = "Timed out";
             requestOpModeStop();
             return;
@@ -62,17 +64,25 @@ public class lineTest extends OpMode {
 
         follower.update();
 
-        if (!follower.isBusy()) {
+        if (!pathStarted && waitTimer.milliseconds() >= 25000) {
+            status = "Following";
+            follower.follow(forwardPath);
+            pathStarted = true;
+        }
+
+        if (pathStarted && !follower.isBusy()) {
             status = "Finished";
             requestOpModeStop();
+            return;
         }
 
         telemetry.addData("Status", status);
+        telemetry.addData("Wait Time (s)", "%.1f", waitTimer.seconds());
         telemetry.addData("Busy", follower.isBusy());
         telemetry.addData("Pose", follower.pose());
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("Time (s)", "%.2f", timer.seconds());
+        telemetry.addData("Total Time (s)", "%.2f", timer.seconds());
         telemetry.addLine("Press B or STOP to abort.");
         telemetry.update();
     }
